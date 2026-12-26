@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gate self-test: sample data must PASS every gate; deliberately broken
 fixtures must FAIL each gate. Run: python3 tests/selftest.py"""
-import copy, json, subprocess, sys, tempfile
+import copy, json, subprocess, sys, tempfile, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +89,131 @@ def main():
                 words.unlink(missing_ok=True)
             else:
                 words.write_bytes(backup)
+
+
+    # ---- collection layer: local fixtures, no real network ----
+    rss = """<?xml version="1.0"?><rss version="2.0"><channel>
+      <item><title>Alpha inverter launch</title>
+        <link>https://news.example.com/alpha?utm_source=x</link>
+        <pubDate>Mon, 05 Jan 2026 08:00:00 GMT</pubDate>
+        <description>Alpha summary</description></item>
+      <item><title>Beta rumor</title>
+        <link>https://news.example.com/beta</link>
+        <description>Beta summary</description></item>
+      <item><title>Alpha duplicate</title>
+        <link>https://news.example.com/alpha</link>
+        <description>dup</description></item>
+    </channel></rss>"""
+    atom = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+      <entry><title>Gamma release</title>
+        <link href="https://wire.example.org/gamma"/>
+        <published>2026-01-06T09:00:00Z</published>
+        <summary>Gamma summary</summary></entry></feed>"""
+    page = """<html><head><title>Delta Page</title>
+      <meta name="description" content="Delta description"></head>
+      <body><p>Delta body paragraph with enough text to be kept here.</p>
+      </body></html>"""
+    routes = {
+        "/rss.xml": rss, "/atom.xml": atom, "/page.html": page,
+        "/v0/topstories.json": json.dumps([1, 2]),
+        "/v0/item/1.json": json.dumps(
+            {"title": "HN Alpha story", "url": "https://example.com/hn1",
+             "score": 42, "time": 1767600000}),
+        "/v0/item/2.json": json.dumps(
+            {"title": "Ask HN: Beta?", "score": 7, "time": 1767600000}),
+        "/repos/o/r/releases": json.dumps(
+            [{"name": "v1.0", "tag_name": "v1.0",
+              "html_url": "https://github.com/o/r/releases/v1.0",
+              "published_at": "2026-01-06T00:00:00Z", "body": "notes"}]),
+    }
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = routes.get(self.path.split("?")[0])
+            if body is None:
+                self.send_response(404); self.end_headers(); return
+            data = body.encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers(); self.wfile.write(data)
+        def log_message(self, *a):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            def collect(cfg, *extra):
+                src = td / "sources.json"; out = td / "candidates.json"
+                src.write_text(json.dumps(cfg), encoding="utf-8")
+                code, log = run("collect.py", "--sources", src,
+                                "--out", out, *extra)
+                data = json.loads(out.read_text(encoding="utf-8")) \
+                    if out.exists() else {"candidates": []}
+                return code, log, data["candidates"]
+
+            cfg = {"feeds": [{"name": "RSS", "url": base + "/rss.xml"},
+                             {"name": "Atom", "url": base + "/atom.xml"}],
+                   "pages": [{"name": "Page", "url": base + "/page.html"}],
+                   "hackernews": [{"name": "HN", "kind": "top", "limit": 2,
+                                   "api_base": base + "/v0"}],
+                   "github_releases": [{"name": "GH", "repo": "o/r",
+                                        "api_base": base}]}
+            code, log, cands = collect(cfg)
+            titles = [c["title"] for c in cands]
+            expect("collect parses RSS+Atom+page+HN+GitHub",
+                   code == 0 and "Alpha inverter launch" in titles
+                   and "Gamma release" in titles and "Delta Page" in titles
+                   and "HN Alpha story" in titles
+                   and any(t.startswith("o/r") for t in titles), log)
+            expect("collect dedupes normalized URLs",
+                   titles.count("Alpha inverter launch") == 1
+                   and "Alpha duplicate" not in titles, str(titles))
+            hn = next(c for c in cands if c["title"] == "HN Alpha story")
+            expect("collect keeps HN score and date",
+                   hn.get("score") == 42 and hn["published"] is not None,
+                   str(hn))
+            beta = next(c for c in cands if c["title"] == "Beta rumor")
+            expect("collect flags undated items",
+                   beta["published"] is None and beta.get("undated") is True,
+                   str(beta))
+
+            cfg_kw = dict(cfg, keywords={"include": ["alpha"],
+                                         "exclude": ["duplicate"]})
+            code, log, cands = collect(cfg_kw)
+            titles = [c["title"] for c in cands]
+            expect("collect keyword include/exclude filter",
+                   code == 0 and titles
+                   and all("alpha" in t.lower() for t in titles), str(titles))
+
+            cfg_bad = {"feeds": [{"name": "Dead", "url": base + "/nope.xml"},
+                                 {"name": "RSS", "url": base + "/rss.xml"}]}
+            code, log, cands = collect(cfg_bad)
+            expect("collect tolerates one failing source",
+                   code == 0 and len(cands) >= 1 and "warn" in log, log)
+            cfg_all_bad = {"feeds": [{"name": "Dead",
+                                      "url": base + "/nope.xml"}]}
+            code, log, cands = collect(cfg_all_bad)
+            expect("collect exits 1 when all sources fail", code == 1, log)
+    finally:
+        server.shutdown()
+
+    # notify: template rendering, no real send
+    sys.path.insert(0, str(SCRIPTS))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "notify", SCRIPTS / "notify.py")
+    notify = importlib.util.module_from_spec(spec); spec.loader.exec_module(notify)
+    payload = notify.render(
+        {"msg_type": "text", "content": {"text": "{text}"}}, "hello")
+    expect("notify renders feishu template",
+           payload == {"msg_type": "text", "content": {"text": "hello"}},
+           str(payload))
+    code, out = run("notify.py", "--dry-run")
+    expect("notify --dry-run prints payload",
+           code == 0 and "2026-01-06" in out, out)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")
