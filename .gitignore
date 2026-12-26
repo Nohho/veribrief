@@ -3,3 +3,7 @@ sensitive-words.txt
 __pycache__/
 *.pyc
 .DS_Store
+# Personal collection sources, candidates and webhook config — never publish
+sources.json
+candidates.json
+notify.json
