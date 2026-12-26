@@ -1,6 +1,6 @@
 # VeriBrief
 
-**A verified daily briefing pipeline for one vertical industry.**
+**A verified daily briefing pipeline for your industry.**
 Generic news radars solve *what to read*. VeriBrief solves *why you can trust it*:
 a heat-scored headline floor, mandatory original-source citations with
 first-party/reposted badges, quota caps against source flooding, prior-context
