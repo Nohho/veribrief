@@ -39,6 +39,10 @@ heat 量规与头条硬下限、条条引用原文并带一手/转载徽章、
 见 [docs/workflow.zh-CN.md](docs/workflow.zh-CN.md)（编辑纪律）与
 [docs/schema.zh-CN.md](docs/schema.zh-CN.md)（数据格式与 heat 量规）。
 
+两件顺手的事：把自家供应商名等不能公开的词写进 `sensitive-words.txt`
+（已被 .gitignore，不会进仓），敏感门禁每次发布自动扫；把每日流程设成
+agent 的定时任务，即可全自动出刊——这正是它源自的那套生产系统的跑法。
+
 ## 仓库结构
 
 ```
