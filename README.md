@@ -43,6 +43,12 @@ repo — see [docs/workflow.md](docs/workflow.md) for the standing brief and
 the editorial discipline, and [docs/schema.md](docs/schema.md) for the data
 format and heat rubric.
 
+Two handy extras: put names that must never go public (your own suppliers,
+say) in `sensitive-words.txt` — it is gitignored, never enters the repo,
+and the sensitive-data gate scans for them on every publish. And schedule
+the daily workflow as a standing agent task for fully automatic issues —
+that is how the production system this template came from runs.
+
 ## What's inside
 
 ```
