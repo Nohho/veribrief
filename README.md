@@ -14,13 +14,22 @@ no build step, GitHub Pages ready.
 
 ## Why not a generic news radar?
 
-| | Generic radar | VeriBrief |
+| Capability | General news radars | VeriBrief |
 |---|---|---|
-| Selection | your taste / keywords | heat rubric with a hard floor (≥85), quiet days declared, no padding |
-| Trust | links if you're lucky | every item cites the original; first-party vs reposted badge; outlet-domain gate |
-| Balance | loudest source wins | per-outlet / category / company quota caps |
-| Memory | each day stands alone | BM25 prior-context search: headlines state what changed |
-| Failure mode | silently wrong | publish gates abort on bad data |
+| Multi-source collection (RSS / web pages / Hacker News / GitHub releases) | ✓ | ✓ (optional layer, `scripts/collect.py`) |
+| Keyword filtering | ✓ | ✓ (declarative include/exclude in `sources.json`) |
+| Deduplication | ✓ | ✓ (normalized URLs, also against past issues) |
+| Quota caps against source flooding | ✓ | ✓ |
+| History / prior-context search | ✓ | ✓ (BM25 over past issues) |
+| Webhook push after publish | ✓ | ✓ (`scripts/notify.py`) |
+| Headline hard floor (heat ≥ 85, quiet days declared, no padding) | — | ✓ |
+| Multi-source requirement for top headlines (heat ≥ 90) | — | ✓ |
+| Original-source citation + first-party/reposted badge | — | ✓ |
+| Four publish gates that abort on bad data | — | ✓ |
+| Sensitive-word scan before publish | — | ✓ |
+
+The first block is table stakes; the second block is the point. Collection
+gathers candidates — the gates decide what may be published.
 
 ## Quick start (10 minutes)
 
@@ -49,6 +58,32 @@ and the sensitive-data gate scans for them on every publish. And schedule
 the daily workflow as a standing agent task for fully automatic issues —
 that is how the production system this template came from runs.
 
+## Optional collection layer
+
+Don't want to hunt websites every morning? Follow sources once, collect
+candidates automatically:
+
+```bash
+cp sources.example.json sources.json   # your followed sources (gitignored)
+python3 scripts/collect.py             # -> candidates.json
+```
+
+1. **Fill `sources.json`** — RSS/Atom feeds, plain web pages, Hacker News
+   (top/new/best), GitHub repo releases, plus optional keyword
+   include/exclude filters.
+2. **Run `collect.py`** — it writes `candidates.json`, deduplicated by
+   normalized URL and against the last 30 days of published issues.
+   One failing source warns and is skipped; it never blocks the rest.
+3. **Pick, verify, publish** — you or your agent select from the
+   candidates, verify each item, write the day's JSON, and run the gates
+   as usual.
+
+Collection only gathers candidates. It verifies nothing: heat scoring,
+original-source citation and the four gates apply exactly as without it.
+After publishing, `python3 scripts/notify.py` can push the day's
+headlines to a webhook (Feishu / DingTalk / Slack / Discord templates
+included; see `notify.example.json`). Email and WeChat are out of scope.
+
 ## What's inside
 
 ```
@@ -60,6 +95,10 @@ scripts/check-fields.py     schema, heat floor, multi-source rule, blank-section
 scripts/check-source-domains.py  citation URL must belong to the claimed outlet
 scripts/check-quota.py      anti-flooding caps (--warn for an observe-first month)
 scripts/history-search.py   BM25 prior-context search over past issues
+scripts/collect.py          optional collection: feeds/pages/HN/GitHub -> candidates.json
+scripts/notify.py           optional webhook push of the day's headlines
+sources.example.json        followed-sources config template (copy to sources.json)
+notify.example.json         webhook config template (copy to notify.json)
 publish.sh                  gates -> commit -> push
 docs/                       schema + workflow, English and Chinese
 tests/selftest.py           gates accept sample data, reject broken fixtures
