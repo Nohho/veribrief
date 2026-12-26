@@ -1,0 +1,21 @@
+{
+  "_comment": "示例配置：复制为 sources.json 后换成你自己行业的关注源。sources.json 已 gitignore，不进仓。/ Example: copy to sources.json and replace with your own beat's sources.",
+  "keywords": {
+    "_comment": "声明式关键词过滤（标题+摘要，不区分大小写）：include 非空时命中才收，exclude 命中剔除。留空 = 全收。",
+    "include": [],
+    "exclude": []
+  },
+  "feeds": [
+    { "name": "Hacker News Front Page", "url": "https://hnrss.org/frontpage" },
+    { "name": "GitHub Blog", "url": "https://github.blog/feed/" }
+  ],
+  "pages": [
+    { "name": "Example Page (replace me)", "url": "https://example.com/" }
+  ],
+  "hackernews": [
+    { "name": "Hacker News Top", "kind": "top", "limit": 20 }
+  ],
+  "github_releases": [
+    { "name": "cli/cli releases", "repo": "cli/cli", "limit": 3 }
+  ]
+}
