@@ -17,7 +17,7 @@ if [[ "${1:-}" == "--dry-run" ]]; then
 fi
 
 LATEST=$(python3 -c "import json;print(json.load(open('data/index.json'))['dates'][0])")
-git add config.json index.html data scripts docs README.md README.zh-CN.md LICENSE publish.sh
+git add config.json index.html data scripts docs tests README.md README.zh-CN.md LICENSE publish.sh .gitignore sources.example.json notify.example.json
 if git diff --cached --quiet; then
   echo "nothing to publish"
   exit 0
