@@ -1,0 +1,55 @@
+{
+  "date": "2026-01-05",
+  "lang": "zh",
+  "sample": true,
+  "quiet_day": false,
+  "headlines": [
+    {
+      "id": "evt-sample-000",
+      "title": "【示例】渠道传闻星澜能源 320kW 新机型即将发布，公司未回应",
+      "summary": "虚构示例：经销商渠道流出新机型参数表，公司方面暂未回应，量产时点未经证实。单源传闻，heat 压线入选并标注未证实。",
+      "heat": 85,
+      "categories": ["inverter"],
+      "prior": "",
+      "sources": [
+        { "outlet": "逆变器观察", "date": "2026-01-05", "url": "https://news.example.com/starlane-rumor-320kw", "first_party": false }
+      ]
+    }
+  ],
+  "industry_updates": [
+    {
+      "title": "【示例】风翼储能发布工商业储能变流器新品",
+      "detail": "虚构示例：单机 215kW，支持并离网切换。",
+      "category": "storage",
+      "company": "风翼储能",
+      "sources": [
+        { "outlet": "公司公告", "date": "2026-01-05", "url": "https://filings.example.net/windwing/pcs-215kw", "first_party": true }
+      ]
+    },
+    {
+      "title": "【示例】天枢材料铜排加工费小幅下调",
+      "detail": "虚构示例：加工费下调约 2%，铜价本身维持高位。",
+      "category": "magnetics",
+      "company": "天枢材料",
+      "sources": [
+        { "outlet": "行业电讯", "date": "2026-01-05", "url": "https://wire.example.org/copper-busbar-fee", "first_party": false }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "title": "【示例】IGBT 现货价首次上调，关注交期变化",
+      "detail": "虚构示例：现货价上调约 2%，交期暂维持 10 周。",
+      "category": "igbt",
+      "company": "",
+      "severity": "medium",
+      "deadline": null,
+      "sources": [
+        { "outlet": "行业电讯", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    }
+  ],
+  "time_anchors": [
+    { "date": "2026-01-15", "label": "【示例】虚构行业展会开幕" }
+  ]
+}

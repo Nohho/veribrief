@@ -1,0 +1,55 @@
+{
+  "date": "2026-01-05",
+  "lang": "en",
+  "sample": true,
+  "quiet_day": false,
+  "headlines": [
+    {
+      "id": "evt-sample-000",
+      "title": "[Sample] Channel rumors point to Starlane 320kW launch; company has not responded",
+      "summary": "Fictional sample: a spec sheet leaked via distributors; the company has not responded and the production timeline is unconfirmed. Single-source rumor, admitted at the heat floor and flagged as unconfirmed.",
+      "heat": 85,
+      "categories": ["inverter"],
+      "prior": "",
+      "sources": [
+        { "outlet": "Inverter Watch", "date": "2026-01-05", "url": "https://news.example.com/starlane-rumor-320kw", "first_party": false }
+      ]
+    }
+  ],
+  "industry_updates": [
+    {
+      "title": "[Sample] Windwing Storage unveils commercial PCS unit",
+      "detail": "Fictional sample: 215kW per unit, grid-tied and off-grid switching supported.",
+      "category": "storage",
+      "company": "Windwing Storage",
+      "sources": [
+        { "outlet": "Company Filing", "date": "2026-01-05", "url": "https://filings.example.net/windwing/pcs-215kw", "first_party": true }
+      ]
+    },
+    {
+      "title": "[Sample] Tianshu Materials trims copper busbar processing fees",
+      "detail": "Fictional sample: processing fees down about 2%; copper itself stays elevated.",
+      "category": "magnetics",
+      "company": "Tianshu Materials",
+      "sources": [
+        { "outlet": "Industry Wire", "date": "2026-01-05", "url": "https://wire.example.org/copper-busbar-fee", "first_party": false }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "title": "[Sample] IGBT spot prices raised once; watch lead times",
+      "detail": "Fictional sample: spot prices up about 2%; lead times still 10 weeks.",
+      "category": "igbt",
+      "company": "",
+      "severity": "medium",
+      "deadline": null,
+      "sources": [
+        { "outlet": "Industry Wire", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    }
+  ],
+  "time_anchors": [
+    { "date": "2026-01-15", "label": "[Sample] Fictional industry expo opens" }
+  ]
+}

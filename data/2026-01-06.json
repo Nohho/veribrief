@@ -1,0 +1,88 @@
+{
+  "date": "2026-01-06",
+  "lang": "zh",
+  "sample": true,
+  "quiet_day": false,
+  "headlines": [
+    {
+      "id": "evt-sample-001",
+      "title": "【示例】星澜能源发布新一代 320kW 组串式逆变器，SiC 方案量产",
+      "summary": "虚构示例：星澜能源宣布其 320kW 组串式逆变器进入量产，功率级全面切换 SiC 模块，宣称峰值效率 99.1%。两家虚构媒体交叉报道，公司公告为一手来源。",
+      "heat": 92,
+      "categories": ["inverter", "sic"],
+      "prior": "与 2026-01-05 相比：昨日仅有渠道传闻，今日公司公告确认量产时点。",
+      "sources": [
+        { "outlet": "公司公告", "date": "2026-01-06", "url": "https://filings.example.net/starlane/320kw-launch", "first_party": true },
+        { "outlet": "逆变器观察", "date": "2026-01-06", "url": "https://news.example.com/starlane-sic-320kw", "first_party": false }
+      ]
+    },
+    {
+      "id": "evt-sample-002",
+      "title": "【示例】IGBT 模块现货价两周内第二次上调，交期拉长至 14 周",
+      "summary": "虚构示例：渠道报价显示 1200V IGBT 模块现货价上调约 4%，主流交期由 10 周拉长至 14 周，逆变器厂商开始提前锁量。",
+      "heat": 86,
+      "categories": ["igbt"],
+      "prior": "",
+      "sources": [
+        { "outlet": "行业电讯", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    }
+  ],
+  "industry_updates": [
+    {
+      "title": "【示例】曜衡电气中标虚构 200MW 地面电站逆变器集采",
+      "detail": "虚构示例：中标容量 200MW，交付期为二季度，单价未披露。",
+      "category": "inverter",
+      "company": "曜衡电气",
+      "sources": [
+        { "outlet": "逆变器观察", "date": "2026-01-06", "url": "https://news.example.com/yaoheng-tender-200mw", "first_party": false }
+      ]
+    },
+    {
+      "title": "【示例】蓝鲸半导体 SiC 衬底产线完成扩产验收",
+      "detail": "虚构示例：新增产能将于一季度末释放，良率数据未披露。",
+      "category": "sic",
+      "company": "蓝鲸半导体",
+      "sources": [
+        { "outlet": "公司公告", "date": "2026-01-05", "url": "https://filings.example.net/bluewhale/sic-expansion", "first_party": true }
+      ]
+    },
+    {
+      "title": "【示例】薄膜电容厂商恒晟科技上调一季度报价",
+      "detail": "虚构示例：上调幅度约 3%，理由为基膜成本上升。",
+      "category": "capacitor",
+      "company": "恒晟科技",
+      "sources": [
+        { "outlet": "行业电讯", "date": "2026-01-06", "url": "https://wire.example.org/capacitor-quote-q1", "first_party": false }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "title": "【示例】IGBT 模块交期拉长，锁量窗口收窄",
+      "detail": "虚构示例：交期 14 周且现货价上行，建议二季度需求提前下单锁定产能。",
+      "category": "igbt",
+      "company": "",
+      "severity": "high",
+      "deadline": "2026-01-20",
+      "sources": [
+        { "outlet": "行业电讯", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    },
+    {
+      "title": "【示例】磁性元件铁氧体磁芯供应偏紧",
+      "detail": "虚构示例：两家虚构磁芯厂排产已满至二月，替代料认证周期约 6 周。",
+      "category": "magnetics",
+      "company": "",
+      "severity": "medium",
+      "deadline": null,
+      "sources": [
+        { "outlet": "逆变器观察", "date": "2026-01-04", "url": "https://news.example.com/ferrite-core-tight", "first_party": false }
+      ]
+    }
+  ],
+  "time_anchors": [
+    { "date": "2026-01-15", "label": "【示例】虚构行业展会开幕" },
+    { "date": "2026-02-01", "label": "【示例】新版并网标准实施" }
+  ]
+}

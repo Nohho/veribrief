@@ -1,0 +1,88 @@
+{
+  "date": "2026-01-06",
+  "lang": "en",
+  "sample": true,
+  "quiet_day": false,
+  "headlines": [
+    {
+      "id": "evt-sample-001",
+      "title": "[Sample] Starlane Energy launches 320kW string inverter, SiC design enters mass production",
+      "summary": "Fictional sample: Starlane Energy announced mass production of its 320kW string inverter with an all-SiC power stage, claiming 99.1% peak efficiency. Cross-reported by two fictional outlets; the company filing is the first-party source.",
+      "heat": 92,
+      "categories": ["inverter", "sic"],
+      "prior": "Versus 2026-01-05: channel rumors only yesterday; the company filing confirms the production timeline today.",
+      "sources": [
+        { "outlet": "Company Filing", "date": "2026-01-06", "url": "https://filings.example.net/starlane/320kw-launch", "first_party": true },
+        { "outlet": "Inverter Watch", "date": "2026-01-06", "url": "https://news.example.com/starlane-sic-320kw", "first_party": false }
+      ]
+    },
+    {
+      "id": "evt-sample-002",
+      "title": "[Sample] IGBT module spot prices raised for the second time in two weeks, lead times stretch to 14 weeks",
+      "summary": "Fictional sample: channel quotes show 1200V IGBT module spot prices up about 4%, mainstream lead times extended from 10 to 14 weeks; inverter makers are locking in volume early.",
+      "heat": 86,
+      "categories": ["igbt"],
+      "prior": "",
+      "sources": [
+        { "outlet": "Industry Wire", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    }
+  ],
+  "industry_updates": [
+    {
+      "title": "[Sample] Yaoheng Electric wins fictional 200MW ground-mount inverter tender",
+      "detail": "Fictional sample: 200MW awarded, delivery in Q2, unit price undisclosed.",
+      "category": "inverter",
+      "company": "Yaoheng Electric",
+      "sources": [
+        { "outlet": "Inverter Watch", "date": "2026-01-06", "url": "https://news.example.com/yaoheng-tender-200mw", "first_party": false }
+      ]
+    },
+    {
+      "title": "[Sample] Bluewhale Semiconductor completes SiC substrate capacity expansion acceptance",
+      "detail": "Fictional sample: new capacity ramps late Q1; yield figures undisclosed.",
+      "category": "sic",
+      "company": "Bluewhale Semiconductor",
+      "sources": [
+        { "outlet": "Company Filing", "date": "2026-01-05", "url": "https://filings.example.net/bluewhale/sic-expansion", "first_party": true }
+      ]
+    },
+    {
+      "title": "[Sample] Film capacitor maker Hengsheng raises Q1 quotes",
+      "detail": "Fictional sample: increase of about 3%, citing base-film cost pressure.",
+      "category": "capacitor",
+      "company": "Hengsheng Technology",
+      "sources": [
+        { "outlet": "Industry Wire", "date": "2026-01-06", "url": "https://wire.example.org/capacitor-quote-q1", "first_party": false }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "title": "[Sample] IGBT lead times stretch, volume-locking window narrows",
+      "detail": "Fictional sample: 14-week lead times with spot prices rising; lock Q2 demand early.",
+      "category": "igbt",
+      "company": "",
+      "severity": "high",
+      "deadline": "2026-01-20",
+      "sources": [
+        { "outlet": "Industry Wire", "date": "2026-01-05", "url": "https://wire.example.org/igbt-price-jan", "first_party": false }
+      ]
+    },
+    {
+      "title": "[Sample] Ferrite cores for magnetics in tight supply",
+      "detail": "Fictional sample: two fictional core makers booked out through February; alternate-part qualification takes about 6 weeks.",
+      "category": "magnetics",
+      "company": "",
+      "severity": "medium",
+      "deadline": null,
+      "sources": [
+        { "outlet": "Inverter Watch", "date": "2026-01-04", "url": "https://news.example.com/ferrite-core-tight", "first_party": false }
+      ]
+    }
+  ],
+  "time_anchors": [
+    { "date": "2026-01-15", "label": "[Sample] Fictional industry expo opens" },
+    { "date": "2026-02-01", "label": "[Sample] New grid-connection standard takes effect" }
+  ]
+}

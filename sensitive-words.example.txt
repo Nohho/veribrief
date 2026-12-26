@@ -1,0 +1,5 @@
+# Copy to sensitive-words.txt (gitignored, never published) and list terms that
+# must never appear on the public site: internal supplier names, customer
+# names, project codenames, internal system names. One term per line.
+# ExampleSupplierName
+# InternalCodename

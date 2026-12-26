@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeriBrief</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d21;--muted:#6b7280;--line:#e5e7eb;
+        --accent:#0b5cad;--hot:#b42318;--warn:#b54708;--ok:#067647;--chip:#eef2f7}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#101214;--card:#1a1d20;--ink:#e8eaed;--muted:#9aa3ad;--line:#2b2f34;
+          --accent:#5ea8e8;--hot:#f97066;--warn:#fdb022;--ok:#32d583;--chip:#23282e}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 48px}
+  header h1{font-size:22px;margin:6px 0 2px}
+  header .sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .dates{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:2px}
+  .pill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+        border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .lang{border:1px solid var(--line);background:var(--card);color:var(--ink);
+        border-radius:8px;padding:4px 12px;font-size:13px;cursor:pointer}
+  .sample{border:1px dashed var(--warn);color:var(--warn);border-radius:8px;
+          padding:6px 10px;font-size:13px;margin:8px 0}
+  section{margin-top:22px}
+  section>h2{font-size:16px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:12px 14px;margin:8px 0}
+  .card h3{font-size:15px;margin:0 0 4px;line-height:1.45}
+  .card p{margin:4px 0;color:var(--ink)}
+  .prior{color:var(--muted);font-size:13px}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px}
+  .tag{background:var(--chip);border-radius:6px;padding:1px 7px;color:var(--muted)}
+  .heat{font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums}
+  .sev-high{color:var(--hot);font-weight:700}.sev-medium{color:var(--warn);font-weight:700}
+  .sev-low{color:var(--muted);font-weight:700}
+  .src{margin-top:6px;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+  .src a{color:var(--accent);text-decoration:none}
+  .badge{border-radius:4px;padding:0 5px;font-size:11px;border:1px solid var(--line)}
+  .badge.fp{color:var(--ok);border-color:var(--ok)}
+  .anchors{display:flex;gap:8px;flex-wrap:wrap}
+  .anchor{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+  .anchor b{font-variant-numeric:tabular-nums;color:var(--accent)}
+  .empty{color:var(--muted);font-size:14px;padding:8px 2px}
+  footer{margin-top:32px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="site-name">VeriBrief</h1>
+    <p class="sub" id="site-sub"></p>
+    <div class="bar">
+      <div class="dates" id="dates"></div>
+      <button class="lang" id="lang-btn" type="button">EN</button>
+    </div>
+    <div class="sample" id="sample-banner" hidden></div>
+  </header>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+"use strict";
+const I18N = {
+  zh: {headlines:"头条事件", industry:"行业动态", warnings:"供应链预警", anchors:"时间锚点",
+       firstParty:"一手", reposted:"转载", heat:"热度", deadline:"截止",
+       quiet:"今日为平静日：无达标头条，不凑数。",
+       sample:"本期为虚构示例数据，仅用于演示模板。",
+       none:"本期无条目。", foot:"VeriBrief · 带核实门禁的垂直行业情报简报模板",
+       sev:{high:"高",medium:"中",low:"低"}},
+  en: {headlines:"Headlines", industry:"Industry Updates", warnings:"Supply Warnings", anchors:"Time Anchors",
+       firstParty:"First-party", reposted:"Reposted", heat:"Heat", deadline:"Due",
+       quiet:"Quiet day: no headline met the bar; we do not pad.",
+       sample:"This issue uses fictional sample data to demo the template.",
+       none:"No items this issue.", foot:"VeriBrief · Verified vertical-industry briefing template",
+       sev:{high:"High",medium:"Medium",low:"Low"}}
+};
+let CFG = null, DATES = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function parseHash(){
+  const p = new URLSearchParams(location.hash.replace(/^#/, ""));
+  return {date: p.get("date") || "", lang: p.get("lang") === "en" ? "en" : "zh"};
+}
+function setHash(date, lang){
+  const p = new URLSearchParams();
+  if (date) p.set("date", date);
+  if (lang === "en") p.set("lang", "en");
+  history.replaceState(null, "", "#" + p.toString());
+}
+function catName(id, lang){
+  const c = (CFG.categories || []).find(x => x.id === id);
+  return c ? (c[lang] || c.zh || id) : id;
+}
+function srcHTML(sources, t){
+  if (!sources || !sources.length) return "";
+  return '<div class="src">' + sources.map(s =>
+    `<span><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.outlet)}</a>` +
+    ` <span class="badge${s.first_party ? " fp" : ""}">${s.first_party ? t.firstParty : t.reposted}</span>` +
+    ` ${esc(s.date)}</span>`).join("") + "</div>";
+}
+function render(d, lang){
+  const t = I18N[lang];
+  document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+  $("site-name").textContent = CFG.site_name[lang] || CFG.site_name.zh;
+  $("site-sub").textContent = CFG.subtitle[lang] || CFG.subtitle.zh;
+  document.title = CFG.site_name[lang] || "VeriBrief";
+  $("lang-btn").textContent = lang === "en" ? "中文" : "EN";
+  const banner = $("sample-banner");
+  banner.hidden = !d.sample;
+  banner.textContent = t.sample;
+  $("dates").innerHTML = DATES.map(x =>
+    `<button type="button" class="pill${x === d.date ? " on" : ""}" data-date="${esc(x)}">${esc(x.slice(5))}</button>`).join("");
+  document.querySelectorAll(".pill").forEach(b =>
+    b.addEventListener("click", () => { setHash(b.dataset.date, lang); load(); }));
+
+  let h = "";
+  h += `<section><h2>${t.headlines}</h2>`;
+  if (d.headlines && d.headlines.length){
+    h += d.headlines.map(e => `<article class="card">
+      <h3>${esc(e.title)}</h3><p>${esc(e.summary)}</p>
+      ${e.prior ? `<p class="prior">${esc(e.prior)}</p>` : ""}
+      <div class="meta"><span class="heat">${t.heat} ${esc(e.heat)}</span>
+      ${(e.categories || []).map(c => `<span class="tag">${esc(catName(c, lang))}</span>`).join("")}</div>
+      ${srcHTML(e.sources, t)}</article>`).join("");
+  } else {
+    h += `<p class="empty">${d.quiet_day ? t.quiet : t.none}</p>`;
+  }
+  h += "</section>";
+
+  h += `<section><h2>${t.industry}</h2>`;
+  h += (d.industry_updates && d.industry_updates.length)
+    ? d.industry_updates.map(e => `<article class="card">
+        <h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>
+        <div class="meta"><span class="tag">${esc(catName(e.category, lang))}</span>
+        ${e.company ? `<span class="tag">${esc(e.company)}</span>` : ""}</div>
+        ${srcHTML(e.sources, t)}</article>`).join("")
+    : `<p class="empty">${t.none}</p>`;
+  h += "</section>";
+
+  h += `<section><h2>${t.warnings}</h2>`;
+  h += (d.warnings && d.warnings.length)
+    ? d.warnings.map(e => `<article class="card">
+        <h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>
+        <div class="meta"><span class="sev-${esc(e.severity)}">${esc(t.sev[e.severity] || e.severity)}</span>
+        <span class="tag">${esc(catName(e.category, lang))}</span>
+        ${e.deadline ? `<span class="tag">${t.deadline} ${esc(e.deadline)}</span>` : ""}</div>
+        ${srcHTML(e.sources, t)}</article>`).join("")
+    : `<p class="empty">${t.none}</p>`;
+  h += "</section>";
+
+  h += `<section><h2>${t.anchors}</h2><div class="anchors">`;
+  h += (d.time_anchors && d.time_anchors.length)
+    ? d.time_anchors.map(a =>
+        `<span class="anchor"><b>${esc(a.date)}</b> ${esc(a.label)}</span>`).join("")
+    : `<p class="empty">${t.none}</p>`;
+  h += "</div></section>";
+
+  $("main").innerHTML = h;
+  $("foot").textContent = t.foot + " · " + d.date;
+}
+async function load(){
+  const {date, lang} = parseHash();
+  const useDate = DATES.includes(date) ? date : DATES[0];
+  const file = "data/" + useDate + (lang === "en" ? "-en" : "") + ".json";
+  const r = await fetch(file);
+  if (!r.ok) throw new Error(file + " " + r.status);
+  render(await r.json(), lang);
+}
+(async () => {
+  CFG = await (await fetch("config.json")).json();
+  DATES = (await (await fetch("data/index.json")).json()).dates;
+  $("lang-btn").addEventListener("click", () => {
+    const {date, lang} = parseHash();
+    setHash(date || DATES[0], lang === "en" ? "zh" : "en");
+    load();
+  });
+  window.addEventListener("hashchange", load);
+  await load();
+})().catch(e => { $("main").innerHTML = '<p class="empty">' + esc(e.message) + "</p>"; });
+</script>
+</body>
+</html>

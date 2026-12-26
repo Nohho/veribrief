@@ -1,0 +1,5 @@
+# Private word list for check-sensitive.py — never publish
+sensitive-words.txt
+__pycache__/
+*.pyc
+.DS_Store

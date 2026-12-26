@@ -1,0 +1,36 @@
+{
+  "site_name": {
+    "zh": "光伏逆变器行业情报（示例站）",
+    "en": "Solar Inverter Industry Briefing (Sample)"
+  },
+  "subtitle": {
+    "zh": "整机、功率器件与供应链 · 每天更新 · 本站为虚构示例数据",
+    "en": "Inverters, power devices and supply chain · Updated daily · Fictional sample data"
+  },
+  "categories": [
+    { "id": "inverter",  "zh": "组串式逆变器", "en": "String Inverters" },
+    { "id": "igbt",      "zh": "IGBT模块",     "en": "IGBT Modules" },
+    { "id": "sic",       "zh": "SiC器件",      "en": "SiC Devices" },
+    { "id": "capacitor", "zh": "电容",         "en": "Capacitors" },
+    { "id": "magnetics", "zh": "磁性元件",     "en": "Magnetics" },
+    { "id": "storage",   "zh": "储能变流器",   "en": "Storage PCS" }
+  ],
+  "source_domains": {
+    "逆变器观察": "news.example.com",
+    "Inverter Watch": "news.example.com",
+    "行业电讯": "wire.example.org",
+    "Industry Wire": "wire.example.org",
+    "公司公告": "filings.example.net",
+    "Company Filing": "filings.example.net"
+  },
+  "heat": {
+    "headline_min": 85,
+    "multi_source_min": 90
+  },
+  "quota": {
+    "industry_same_outlet": 3,
+    "warnings_same_category": 3,
+    "warnings_same_company": 2,
+    "combined_same_outlet": 5
+  }
+}
