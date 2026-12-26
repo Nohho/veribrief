@@ -1,10 +1,34 @@
 # 每日工作流
 
-VeriBrief 是模板，不是爬虫。每日一期由你生产——或由你指派的任意 AI
+VeriBrief 是带可选采集层的模板。每日一期由你生产——或由你指派的任意 AI
 agent 按下面的纪律生产。门禁之所以存在，是因为每条规则都来自真实
 失败：区块空白、来源标错、旧数字顶着新日期。
 
 ## 1. 采集与核实
+
+可选但推荐：让采集层先从你关注的来源收录候选，
+早上从一张清单开始，而不是从空白浏览器开始。
+
+```bash
+cp sources.example.json sources.json   # 一次性：订阅、网页、HN、GitHub
+python3 scripts/collect.py --since-hours 72
+```
+
+`sources.json`（已 gitignore，关注源不公开）列 RSS/Atom 订阅、
+普通网页、Hacker News 榜单与 GitHub 仓库 releases。顶层
+`keywords.include` / `keywords.exclude` 按标题+摘要过滤候选——
+用声明式过滤实现 profile 路由的效果：include 非空时命中才收。
+输出 `candidates.json`，按规范化 URL 去重，并剔除近 30 天往期
+已发链接（`--days` 可调）。单源失败只告警跳过。
+
+字段说明：`feeds` / `pages` 每项填 `name` + `url`；
+`hackernews` 每项填 `name`、`kind`（`top`/`new`/`best`）与 `limit`；
+`github_releases` 每项填 `name`、`repo`（`owner/repo`）与 `limit`。
+每条候选含 `title`、`url`、`source`、`published`（ISO 日期或 null）、
+`summary`、`fetched_at`；源站无日期时加 `undated: true`，
+Hacker News 条目另带 `score`。
+
+候选不等于已核实条目。下面的纪律一条不少：
 
 - 扫你的行业来源近 24–72 小时动态。维护一张品类表（`config.json`），
   分层轮查：Tier A 每日查，Tier B 轮换查，覆盖靠制度不靠心情。
@@ -65,6 +89,11 @@ python3 scripts/history-search.py "公司 产品 价格" --before 2026-01-07
 | `check-fields.py` | 字段缺失、heat 下限、多源规则、区块空白 |
 | `check-source-domains.py` | 引用 URL 不属于所声称的来源 |
 | `check-quota.py` | 单一来源/品类/公司刷屏一期 |
+
+发布成功后，`python3 scripts/notify.py` 可把当日头条与站链接
+推到 generic webhook（飞书/钉钉/Slack/Discord 文本模板；
+配置在 `notify.json`，已 gitignore，或用环境变量）。
+邮件与微信明确不在范围内。
 
 门禁失败即中止发布。修数据，不修门禁。规则确实要变时，
 门禁与 schema 文档同一次提交一起改。
