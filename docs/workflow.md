@@ -1,11 +1,40 @@
 # Daily workflow
 
-VeriBrief is a template, not a scraper. The daily issue is produced by you —
+VeriBrief is a template with an optional collection layer. The daily
+issue is produced by you —
 or by any AI agent you point at this repo — following the discipline below.
 The gates exist because every rule here was learned from a real failure:
 blank sections, mislabeled sources, stale numbers under a fresh date.
 
 ## 1. Collect and verify
+
+Optional but recommended: let the collection layer gather candidates
+from sources you follow, so the morning starts from a list instead of
+a blank browser.
+
+```bash
+cp sources.example.json sources.json   # once: feeds, pages, HN, GitHub
+python3 scripts/collect.py --since-hours 72
+```
+
+`sources.json` (gitignored — your followed sources stay private) lists
+RSS/Atom feeds, plain web pages, Hacker News lists and GitHub repo
+releases. Top-level `keywords.include` / `keywords.exclude` filter
+candidates by title+summary — a declarative stand-in for profile
+routing: include non-empty means only matches are kept. Output is
+`candidates.json`, deduplicated by normalized URL and against the
+last 30 days of issues (`--days` to change). One failing source warns
+and is skipped.
+
+Field reference: `feeds` / `pages` items take `name` + `url`;
+`hackernews` items take `name`, `kind` (`top`/`new`/`best`) and
+`limit`; `github_releases` items take `name`, `repo` (`owner/repo`)
+and `limit`. Each candidate carries `title`, `url`, `source`,
+`published` (ISO date or null), `summary`, `fetched_at`, plus
+`undated: true` when the source gave no date and `score` for
+Hacker News items.
+
+Candidates are not verified items. Everything below still applies:
 
 - Sweep your beat's sources for the last 24–72 hours. Keep a category table
   (`config.json`) and split it into tiers: Tier A checked daily, Tier B on
@@ -69,6 +98,12 @@ Four gates, all pure standard-library Python:
 | `check-fields.py` | missing fields, heat floor, multi-source rule, blank sections |
 | `check-source-domains.py` | citation URL not belonging to the claimed outlet |
 | `check-quota.py` | one outlet/category/company flooding the issue |
+
+After a successful publish, `python3 scripts/notify.py` pushes the
+day's headlines and the site link to a generic webhook (Feishu /
+DingTalk / Slack / Discord text templates; config in `notify.json`,
+gitignored, or environment variables). Email and WeChat are
+deliberately out of scope.
 
 A gate failure aborts the publish. Fix the data, not the gate. If a rule
 genuinely changes, change the gate and the schema doc in the same commit.
